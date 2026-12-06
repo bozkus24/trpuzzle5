@@ -13,7 +13,8 @@ const KB_ROWS = [
 
 const ROWS = 6, COLS = 5;
 // İlk renk erken görünür; kalan harfler eşit ve okunabilir aralıklarla açılır.
-const REVEAL_MS = 320, REVEAL_STEP_MS = 220;
+/* NYT Wordle ile aynı: her kutucuk 500 ms döner (250 kapanış + 250 açılış), kutucuklar 300 ms arayla başlar. */
+const REVEAL_MS = 500, REVEAL_STEP_MS = 300;
 
 /* SVG ikonlar (emoji yerine) */
 const _S = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
@@ -33,8 +34,8 @@ const SVG = {
 };
 
 /* Oyunun başlangıç günü - 1. bulmaca bu gün. */
-const EPOCH = new Date(2026, 9, 1);           // 1 Ağustos 2026
-const ARCHIVE_START = new Date(2026, 9, 1); // 1 Ekim 2026
+const EPOCH = new Date(2026, 9, 1);           // 1 Ekim 2026 = Bulmaca #1
+const ARCHIVE_START = new Date(2026, 10, 1); // 1 Kasım 2026
 
 const TR_MONTHS = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran",
                    "Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
@@ -235,7 +236,7 @@ async function submitGuess(){
   const revealMs = reducedMotion ? 0 : REVEAL_MS;
   const revealStep = reducedMotion ? 0 : REVEAL_STEP_MS;
   const revealTotal = (COLS-1)*revealStep + revealMs;
-  // Dönüşün ilk yüzde yirmisinde renk gelir; açılma yumuşakça tamamlanır.
+  // Renk, dönüşün tam ortasında (kutucuk yan döndüğünde) gelir.
   [...guess].forEach((ch,c)=>{
     const t=tile(r,c);
     const paint=()=>{
@@ -246,7 +247,7 @@ async function submitGuess(){
       if(current!==opened)return;
       if(!revealMs){paint();return;}
       t.classList.add("reveal");
-      setTimeout(paint,revealMs*.2);
+      setTimeout(paint,revealMs*.5);
     };
     if(c && revealStep)setTimeout(reveal,c*revealStep);
     else reveal();
@@ -470,7 +471,7 @@ function buildArchive(){
   const today=startOfDay(TrPuzzleClock.calendar());
   for(let i=0;i<=dayDiff(today,ARCHIVE_START);i++){
     const d=new Date(today); d.setDate(d.getDate()-i);
-    if(dateKey(d)<"2026-10-01") break;              // başlangıçtan önce yok
+    if(dateKey(d)<"2026-11-01") break;              // başlangıçtan önce yok
     const key=dateKey(d);
     const st=loadState(key);
     const isToday=i===0;
