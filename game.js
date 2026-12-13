@@ -133,7 +133,7 @@ function buildKeyboard(){
     row.forEach(k=>{
       const btn=document.createElement("button");
       btn.className="key"+(k==="ENTER"||k==="SIL"?" wide":"");
-      if(k==="SIL"){ btn.innerHTML=SVG.backspace; }
+      if(k==="SIL"){ btn.innerHTML=SVG.backspace; btn.setAttribute("aria-label","Sil"); }
       else { btn.textContent = k==="ENTER" ? "GİR" : k; }
       btn.dataset.key=k;
       btn.addEventListener("click",()=>handleKey(k));
